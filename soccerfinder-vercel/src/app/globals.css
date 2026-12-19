@@ -1,0 +1,376 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-obsidian: #05080f;
+  --bg-surface: #0b111c;
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-highlight: rgba(255, 255, 255, 0.24);
+  --emerald-glow: rgba(16, 185, 129, 0.26);
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+html,
+body {
+  -webkit-tap-highlight-color: transparent;
+  background-color: var(--bg-obsidian);
+  color: #f8fafc;
+  min-height: 100vh;
+}
+
+/* Atmospheric Apple.com Dark Scene */
+.liquid-scene {
+  position: relative;
+  min-height: 100vh;
+  overflow-x: clip;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(16, 185, 129, 0.16), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 90% 35%, rgba(56, 189, 248, 0.08), transparent 65%),
+    #05080f;
+}
+
+.liquid-orb {
+  position: fixed;
+  border-radius: 9999px;
+  filter: blur(110px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+}
+
+.liquid-orb-1 {
+  width: 520px;
+  height: 520px;
+  top: -160px;
+  left: -120px;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.45), transparent 70%);
+}
+
+.liquid-orb-2 {
+  width: 560px;
+  height: 560px;
+  top: 28%;
+  right: -200px;
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.28), transparent 70%);
+}
+
+.liquid-orb-3 {
+  width: 460px;
+  height: 460px;
+  bottom: -160px;
+  left: 30%;
+  background: radial-gradient(circle, rgba(34, 197, 94, 0.24), transparent 70%);
+}
+
+@layer components {
+  .glass-panel {
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.03) 100%
+    );
+    backdrop-filter: blur(28px) saturate(160%);
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+      0 20px 60px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+    border-radius: 1.75rem;
+  }
+
+  .glass-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(
+      155deg,
+      rgba(255, 255, 255, 0.075) 0%,
+      rgba(255, 255, 255, 0.025) 100%
+    );
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow:
+      0 14px 40px rgba(0, 0, 0, 0.36),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    border-radius: 1.5rem;
+    transition:
+      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.32s ease;
+  }
+
+  .glass-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(52, 211, 153, 0.38);
+    box-shadow:
+      0 26px 54px rgba(0, 0, 0, 0.52),
+      0 0 36px rgba(16, 185, 129, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  }
+
+  /* React Bits Spotlight Card Effect */
+  .spotlight-card {
+    position: relative;
+    overflow: hidden;
+    --mouse-x: 50%;
+    --mouse-y: 50%;
+  }
+
+  .spotlight-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    background: radial-gradient(
+      420px circle at var(--mouse-x) var(--mouse-y),
+      rgba(52, 211, 153, 0.2),
+      rgba(56, 189, 248, 0.06) 40%,
+      transparent 70%
+    );
+    z-index: 1;
+  }
+
+  .spotlight-card:hover::after {
+    opacity: 1;
+  }
+
+  .glass-nav {
+    background: rgba(5, 8, 15, 0.68);
+    backdrop-filter: blur(26px) saturate(180%);
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  }
+
+  .glass-dock {
+    background: rgba(11, 17, 28, 0.76);
+    backdrop-filter: blur(26px) saturate(190%);
+    -webkit-backdrop-filter: blur(26px) saturate(190%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      0 18px 44px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+
+  .glass-input {
+    background: rgba(255, 255, 255, 0.055);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #f8fafc;
+    border-radius: 1rem;
+    transition: all 0.2s ease;
+  }
+
+  .glass-input::placeholder {
+    color: rgba(148, 163, 184, 0.75);
+  }
+
+  .glass-input:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(52, 211, 153, 0.55);
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16);
+  }
+
+  .glass-btn-primary {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 55%, #059669 100%);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    box-shadow:
+      0 10px 28px rgba(22, 163, 74, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.38);
+    border-radius: 9999px;
+    transition:
+      transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.2s ease,
+      filter 0.2s ease;
+  }
+
+  .glass-btn-primary:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.07);
+    box-shadow:
+      0 14px 36px rgba(34, 197, 94, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+
+  .glass-btn-primary:active {
+    transform: scale(0.97);
+  }
+
+  .glass-btn-secondary {
+    background: rgba(255, 255, 255, 0.07);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #f8fafc;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    border-radius: 9999px;
+    transition: all 0.2s ease;
+  }
+
+  .glass-btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.26);
+  }
+
+  .glass-pill {
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    color: #e2e8f0;
+  }
+}
+
+/* Native select option readability in dark mode */
+select option {
+  background-color: #0b111c;
+  color: #f8fafc;
+}
+
+/* Hide scrollbars on horizontal filter chip rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes floodlightSweep {
+  0%, 100% {
+    transform: rotate(-18deg) translateX(-4%);
+    opacity: 0.22;
+  }
+  50% {
+    transform: rotate(-10deg) translateX(6%);
+    opacity: 0.36;
+  }
+}
+
+@keyframes floodlightSweepRight {
+  0%, 100% {
+    transform: rotate(18deg) translateX(4%);
+    opacity: 0.18;
+  }
+  50% {
+    transform: rotate(10deg) translateX(-6%);
+    opacity: 0.32;
+  }
+}
+
+.animate-floodlight-left {
+  animation: floodlightSweep 10s ease-in-out infinite;
+}
+.animate-floodlight-right {
+  animation: floodlightSweepRight 12s ease-in-out infinite;
+}
+
+/* === 9 PREMIUM INTERACTION ANIMATIONS === */
+
+/* 1. Button Fill Sweep */
+.btn-fill {
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+  transition: color 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.32s ease;
+}
+.btn-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 55%, #059669 100%);
+  transform: translateY(102%);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: inherit;
+}
+.btn-fill:hover::before {
+  transform: translateY(0%);
+}
+.btn-fill:hover {
+  color: #ffffff;
+  border-color: rgba(52, 211, 153, 0.6);
+}
+
+/* 4. Animated Rotating Glow Border */
+@property --glow-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes spinGlow {
+  to {
+    --glow-angle: 360deg;
+  }
+}
+.glow-border-card {
+  position: relative;
+  border-radius: 1.5rem;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--glow-angle),
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.08) 65%,
+    rgba(52, 211, 153, 0.9) 82%,
+    rgba(56, 189, 248, 0.75) 92%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+  animation: spinGlow 6s linear infinite;
+}
+.glow-border-inner {
+  background: linear-gradient(155deg, rgba(11, 17, 28, 0.94), rgba(6, 10, 18, 0.92));
+  border-radius: calc(1.5rem - 1px);
+  height: 100%;
+  width: 100%;
+}
+
+/* 8. Success Checkmark Morph */
+@keyframes drawCheck {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.success-check {
+  stroke-dasharray: 28;
+  stroke-dashoffset: 28;
+  animation: drawCheck 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 9. Crisp Scroll Reveal */
+.reveal-up {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal-up.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* === SRS v1.1 ACCESSIBILITY: REDUCED MOTION === */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal-up {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
