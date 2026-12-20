@@ -24,7 +24,12 @@ interface MyMatch {
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { user, authLoading, supabaseReady, signOut } = useApp();
+  const { user, authLoading, supabaseReady, signOut, lang } = useApp();
+  const copy = {
+    az: { cabinet: 'Şəxsi Kabinet', edit: 'Profili redaktə et', name: 'Ad və soyad', phone: 'Telefon', district: 'Rayon', position: 'Mövqe', save: 'Yadda saxla', saving: 'Saxlanılır...', incoming: 'Gələn qoşulma sorğuları', mine: 'Mənim yaratdığım oyunlar', sent: 'Göndərdiyim sorğular' },
+    en: { cabinet: 'My Account', edit: 'Edit profile', name: 'Full name', phone: 'Phone', district: 'District', position: 'Position', save: 'Save changes', saving: 'Saving...', incoming: 'Incoming join requests', mine: 'Matches I created', sent: 'Requests I sent' },
+    ru: { cabinet: 'Личный кабинет', edit: 'Редактировать профиль', name: 'Имя и фамилия', phone: 'Телефон', district: 'Район', position: 'Позиция', save: 'Сохранить', saving: 'Сохранение...', incoming: 'Входящие заявки', mine: 'Созданные мной матчи', sent: 'Мои заявки' },
+  }[lang];
 
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -190,7 +195,7 @@ export default function ProfilePage() {
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
             <span className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-500">
-              Şəxsi Kabinet
+              {copy.cabinet}
             </span>
             <h1 className="t-ink mt-1 text-3xl font-extrabold tracking-tight">
               Salam, <span className="editorial-serif t-emerald text-[1.12em]">{fullName || user?.email?.split('@')[0]}</span>
@@ -211,11 +216,11 @@ export default function ProfilePage() {
           <form onSubmit={handleSaveProfile} className="surface-card space-y-4 rounded-3xl p-6 lg:col-span-4">
             <div className="flex items-center gap-2">
               <User className="h-4 w-4 text-emerald-500" />
-              <h2 className="t-ink text-base font-bold">Profili redaktə et</h2>
+              <h2 className="t-ink text-base font-bold">{copy.edit}</h2>
             </div>
 
             <div>
-              <label className="t-muted block text-xs font-semibold">Ad və soyad</label>
+              <label className="t-muted block text-xs font-semibold">{copy.name}</label>
               <input
                 type="text"
                 required
@@ -226,7 +231,7 @@ export default function ProfilePage() {
             </div>
 
             <div>
-              <label className="t-muted block text-xs font-semibold">Telefon</label>
+              <label className="t-muted block text-xs font-semibold">{copy.phone}</label>
               <input
                 type="tel"
                 value={phone}
@@ -238,7 +243,7 @@ export default function ProfilePage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="t-muted block text-xs font-semibold">Rayon</label>
+                <label className="t-muted block text-xs font-semibold">{copy.district}</label>
                 <select
                   value={district}
                   onChange={(e) => setDistrict(e.target.value)}
@@ -250,7 +255,7 @@ export default function ProfilePage() {
                 </select>
               </div>
               <div>
-                <label className="t-muted block text-xs font-semibold">Mövqe</label>
+                <label className="t-muted block text-xs font-semibold">{copy.position}</label>
                 <select
                   value={position}
                   onChange={(e) => setPosition(e.target.value as ProfilePosition)}
@@ -275,7 +280,7 @@ export default function ProfilePage() {
               disabled={savingProfile}
               className="btn-fill btn-fill-emerald w-full rounded-full py-2.5 text-sm font-semibold"
             >
-              {savingProfile ? 'Saxlanılır...' : 'Yadda saxla'}
+              {savingProfile ? copy.saving : copy.save}
             </button>
           </form>
 
@@ -283,7 +288,7 @@ export default function ProfilePage() {
           <div className="space-y-6 lg:col-span-8">
             {/* Incoming Join Requests for my matches */}
             <section className="surface-card rounded-3xl p-6">
-              <h2 className="t-ink text-base font-bold">Gələn qoşulma sorğuları ({incomingRequests.length})</h2>
+              <h2 className="t-ink text-base font-bold">{copy.incoming} ({incomingRequests.length})</h2>
               {loadingData ? (
                 <p className="t-muted mt-3 text-xs">Yüklənir...</p>
               ) : incomingRequests.length === 0 ? (
@@ -336,7 +341,7 @@ export default function ProfilePage() {
 
             {/* My Matches */}
             <section className="surface-card rounded-3xl p-6">
-              <h2 className="t-ink text-base font-bold">Mənim yaratdığım oyunlar ({myMatches.length})</h2>
+              <h2 className="t-ink text-base font-bold">{copy.mine} ({myMatches.length})</h2>
               {myMatches.length === 0 ? (
                 <p className="t-muted mt-3 text-xs">Hələ oyun yaratmamısınız.</p>
               ) : (
@@ -358,7 +363,7 @@ export default function ProfilePage() {
 
             {/* My Sent Requests */}
             <section className="surface-card rounded-3xl p-6">
-              <h2 className="t-ink text-base font-bold">Göndərdiyim sorğular ({myRequests.length})</h2>
+              <h2 className="t-ink text-base font-bold">{copy.sent} ({myRequests.length})</h2>
               {myRequests.length === 0 ? (
                 <p className="t-muted mt-3 text-xs">Hələ heç bir oyuna qoşulma sorğusu göndərməmisiniz.</p>
               ) : (

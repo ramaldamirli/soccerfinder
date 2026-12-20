@@ -139,6 +139,7 @@ npx supabase db push
    - **Enable Sign in with Google** açın.
    - **Client ID** və **Client Secret** xanalarına yapışdırın.
    - **Save** klikləyin.
+10. Əgər `Unsupported provider: provider is not enabled` xətası çıxırsa, Google provider Supabase-də aktiv edilməyib və ya Save edilməyib. Bu xəta Vercel kodundan deyil, Supabase Auth konfiqurasiyasından gəlir.
 
 ### 5.3. Site URL və Redirect URL-lər
 1. Supabase sol menyusunda **Authentication → URL Configuration** bölməsinə klikləyin.
@@ -146,6 +147,8 @@ npx supabase db push
 3. **Redirect URLs** bölməsində **Add URL** klikləyib bunları əlavə edin:
    - `http://localhost:3000/auth/callback`
    - `http://localhost:3000/**`
+   - `https://SIZIN-VERCEL-DOMENINIZ.vercel.app/auth/callback`
+   - `https://SIZIN-VERCEL-DOMENINIZ.vercel.app/**`
 4. **Save** düyməsinə klikləyin.
 
 ---
@@ -208,6 +211,18 @@ Bu addım ÇOX VACİBDİR, yoxsa giriş/qeydiyyat və Google login işləməyəc
    - `https://soccerfinder-xxx.vercel.app/**`
 5. **Save** düyməsinə klikləyin.
 6. Vercel-də **Settings → Environment Variables** bölməsində `NEXT_PUBLIC_SITE_URL` dəyərini də bu dəqiq linkə dəyişin və **Deployments → Redeploy** klikləyin.
+
+### Google OAuth `bad_oauth_state` xətası
+
+Əgər Google-dan qayıdanda URL-də `error_code=bad_oauth_state` görünürsə, bu, Vercel build xətası deyil; Supabase OAuth state yoxlaması uğursuz olub. Aşağıdakı ünvanların hamısı eyni production domenindən istifadə etməlidir:
+
+1. Supabase **Authentication → URL Configuration**: `Site URL` production domeninin kök ünvanı olsun, məsələn `https://soccerfinder-xxx.vercel.app`.
+2. **Redirect URLs** siyahısına dəqiq `https://soccerfinder-xxx.vercel.app/auth/callback` əlavə edin. Lokal üçün `http://localhost:3000/auth/callback` ayrıca qala bilər.
+3. Google Cloud OAuth client-də **Authorized redirect URI** yalnız Supabase-in göstərdiyi callback olsun: `https://<project-ref>.supabase.co/auth/v1/callback` (Vercel `/auth/callback` ünvanını Google-a yazmayın).
+4. Supabase **Authentication → Providers → Google** bölməsində eyni Google Client ID/Secret saxlanıldığını və provider aktiv olduğunu yoxlayın.
+5. Saytı production domenindən açın və həmin tabda Google girişini yenidən başladın. Preview/custom domenindən başladılmış flow-u başqa domenə qaytarmayın.
+
+Kod yeniləndikdən sonra Git-də dəyişiklikləri commit edib Vercel-ə qoşulmuş branch-ə push edin; Vercel yeni deployment yaradacaq. Vercel-də **Deployments** bölməsində son deployment `Ready` olduqdan sonra production domenində `/login`, mobil başlıq, AZ/EN/RU seçimi və Google login-i yoxlayın. Environment variable dəyişibsə ayrıca **Redeploy** edin.
 
 ---
 

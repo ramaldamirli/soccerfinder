@@ -163,7 +163,7 @@ export function Navbar({ onOpenCreate, minimal = false }: NavbarProps) {
           {/* Right Controls: AZ/EN/RU Pill + Spring Theme Toggle + Notifications/Auth + "+ Yarat" CTA */}
           <div className="hidden items-center gap-2.5 md:flex">
             {/* Language Switcher */}
-            <div ref={langGroupRef} id="langToggle" className="spring-pill-group" role="group" aria-label="Dil seçimi">
+            <div ref={langGroupRef} id="langToggle" data-control="language" className="spring-pill-group" role="group" aria-label="Dil seçimi">
               <div ref={langThumbRef} className="spring-pill-thumb" />
               {(['az', 'en', 'ru'] as Lang[]).map((code) => (
                 <button
@@ -287,8 +287,17 @@ export function Navbar({ onOpenCreate, minimal = false }: NavbarProps) {
             </button>
           </div>
 
-          {/* Mobile Controls: Theme Toggle + Hamburger */}
+          {/* Mobile Controls: account shortcut, theme toggle, and menu */}
           <div className="flex items-center gap-2 md:hidden">
+            <Link
+              href={user ? '/profile' : '/login'}
+              aria-label={user ? (lang === 'en' ? 'Profile' : lang === 'ru' ? 'Профиль' : 'Profilim') : (lang === 'en' ? 'Sign in' : lang === 'ru' ? 'Войти' : 'Daxil ol')}
+              title={user ? (lang === 'en' ? 'Profile' : lang === 'ru' ? 'Профиль' : 'Profilim') : (lang === 'en' ? 'Sign in' : lang === 'ru' ? 'Войти' : 'Daxil ol')}
+              className="t-emerald t-border inline-flex h-10 items-center gap-1.5 rounded-full border bg-emerald-500/10 px-3 text-xs font-semibold"
+            >
+              {user ? <UserIcon className="h-4 w-4" /> : <LogIn className="h-4 w-4" />}
+              <span>{user ? (lang === 'en' ? 'Profile' : lang === 'ru' ? 'Профиль' : 'Profil') : (lang === 'en' ? 'Sign in' : lang === 'ru' ? 'Войти' : 'Giriş')}</span>
+            </Link>
             <button
               id="mobileThemeBtn"
               type="button"

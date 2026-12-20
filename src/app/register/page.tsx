@@ -4,11 +4,18 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Navbar } from '@/components/Navbar';
+import { useApp } from '@/components/AppProviders';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import { BAKU_DISTRICTS } from '@/lib/seed-data';
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { lang } = useApp();
+  const copy = lang === 'en'
+    ? { badge: 'New account', title: 'Join the community.', intro: 'Sign up for free, join games, and book pitches.', name: 'Full name', district: 'District', email: 'Email', password: 'Password', min: 'At least 6 characters', submit: 'Create account', loading: 'Creating account…', have: 'Already have an account?', login: 'Sign in', success: 'Registration successful! Check your email and click the confirmation link.', short: 'Password must be at least 6 characters.' }
+    : lang === 'ru'
+      ? { badge: 'Новый аккаунт', title: 'Присоединяйтесь.', intro: 'Зарегистрируйтесь бесплатно, находите игры и бронируйте поля.', name: 'Имя и фамилия', district: 'Район', email: 'Эл. почта', password: 'Пароль', min: 'Не менее 6 символов', submit: 'Создать аккаунт', loading: 'Создаём аккаунт…', have: 'Уже есть аккаунт?', login: 'Войти', success: 'Регистрация прошла успешно! Проверьте почту и перейдите по ссылке подтверждения.', short: 'Пароль должен содержать не менее 6 символов.' }
+      : { badge: 'Yeni Hesab', title: 'İcmaya qoşulun.', intro: 'Pulsuz qeydiyyatdan keçin, təcili oyunlara qoşulun və meydança rezerv edin.', name: 'Ad və soyad', district: 'Rayon', email: 'Email', password: 'Parol', min: 'Ən az 6 simvol', submit: 'Qeydiyyatdan keç', loading: 'Hesab yaradılır…', have: 'Artıq hesabınız var?', login: 'Daxil ol', success: 'Qeydiyyat uğurludur! Email ünvanınıza göndərilən təsdiq linkinə klikləyin.', short: 'Parol ən azı 6 simvoldan ibarət olmalıdır.' };
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -29,7 +36,7 @@ export default function RegisterPage() {
     }
 
     if (password.length < 6) {
-      setError('Parol ən azı 6 simvoldan ibarət olmalıdır.');
+      setError(copy.short);
       return;
     }
 
@@ -57,7 +64,7 @@ export default function RegisterPage() {
       router.refresh();
     } else {
       setSuccess(
-        'Qeydiyyat uğurludur! Zəhmət olmasa email ünvanınıza göndərilən təsdiq linkinə klikləyin.'
+        copy.success
       );
     }
   };
@@ -68,19 +75,19 @@ export default function RegisterPage() {
       <main className="hero-atmosphere flex min-h-[calc(100vh-65px)] items-center justify-center px-4 py-14">
         <div className="surface-card w-full max-w-md rounded-3xl p-7 sm:p-8">
           <span className="inline-flex rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-500">
-            Yeni Hesab
+            {copy.badge}
           </span>
           <h1 className="t-ink mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
-            İcmaya <span className="editorial-serif t-emerald text-[1.12em]">qoşulun.</span>
+            {copy.title}
           </h1>
           <p className="t-muted mt-1.5 text-sm">
-            Pulsuz qeydiyyatdan keçin, təcili oyunlara qoşulun və meydança rezerv edin.
+            {copy.intro}
           </p>
 
           <form onSubmit={handleRegister} className="mt-6 space-y-4">
             <div>
               <label htmlFor="regName" className="t-muted block text-xs font-semibold uppercase tracking-wider">
-                Ad və soyad
+                {copy.name}
               </label>
               <input
                 id="regName"
@@ -95,7 +102,7 @@ export default function RegisterPage() {
 
             <div>
               <label htmlFor="regDistrict" className="t-muted block text-xs font-semibold uppercase tracking-wider">
-                Rayon
+                {copy.district}
               </label>
               <select
                 id="regDistrict"
@@ -113,7 +120,7 @@ export default function RegisterPage() {
 
             <div>
               <label htmlFor="regEmail" className="t-muted block text-xs font-semibold uppercase tracking-wider">
-                Email
+                {copy.email}
               </label>
               <input
                 id="regEmail"
@@ -128,7 +135,7 @@ export default function RegisterPage() {
 
             <div>
               <label htmlFor="regPassword" className="t-muted block text-xs font-semibold uppercase tracking-wider">
-                Parol
+                {copy.password}
               </label>
               <input
                 id="regPassword"
@@ -138,7 +145,7 @@ export default function RegisterPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="t-bg-soft t-border t-ink mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-                placeholder="Ən az 6 simvol"
+                placeholder={copy.min}
               />
             </div>
 
@@ -158,14 +165,14 @@ export default function RegisterPage() {
               disabled={loading}
               className="btn-fill btn-fill-emerald flex w-full items-center justify-center rounded-full py-3 text-sm font-semibold"
             >
-              {loading ? 'Hesab yaradılır...' : 'Qeydiyyatdan keç'}
+              {loading ? copy.loading : copy.submit}
             </button>
           </form>
 
           <p className="t-muted mt-6 text-center text-xs">
-            Artıq hesabınız var?{' '}
+            {copy.have}{' '}
             <Link href="/login" className="font-bold text-emerald-500 hover:underline">
-              Daxil ol
+              {copy.login}
             </Link>
           </p>
         </div>

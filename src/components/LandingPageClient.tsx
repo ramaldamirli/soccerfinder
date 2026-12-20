@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -24,6 +25,9 @@ export function LandingPageClient({
   usingSupabase,
 }: LandingPageClientProps) {
   const { lang, t, user } = useApp();
+  const searchParams = useSearchParams();
+  const authError = searchParams.get('error');
+  const authErrorCode = searchParams.get('error_code');
 
   const [matches, setMatches] = useState<MatchItem[]>(initialMatches);
   const [pitches] = useState<PitchItem[]>(initialPitches);
@@ -323,6 +327,18 @@ export function LandingPageClient({
   return (
     <div ref={pageRef}>
       <Navbar onOpenCreate={() => { setCreateFeedback(null); setCreateState('idle'); setCreateOpen(true); }} />
+      {authError && (
+        <div className="mx-auto mt-4 max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div role="alert" className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
+            {lang === 'en'
+              ? `Google sign-in failed${authErrorCode ? ` (${authErrorCode})` : ''}. Check the Supabase Google provider and OAuth callback settings, then try again.`
+              : lang === 'ru'
+                ? `Не удалось войти через Google${authErrorCode ? ` (${authErrorCode})` : ''}. Проверьте провайдера Google и callback URL в Supabase.`
+                : `Google ilə giriş alınmadı${authErrorCode ? ` (${authErrorCode})` : ''}. Supabase-də Google provider və OAuth callback parametrlərini yoxlayın.`}
+            <Link href="/login" className="ml-2 font-bold underline underline-offset-2">{lang === 'en' ? 'Try again' : lang === 'ru' ? 'Повторить' : 'Yenidən cəhd et'}</Link>
+          </div>
+        </div>
+      )}
 
       {/* Floating Cursor-Following Pitch Preview Card (Hover Image Reveal) */}
       <div

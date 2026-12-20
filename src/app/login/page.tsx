@@ -1,21 +1,33 @@
 'use client';
 
-import React, { Suspense, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Navbar } from '@/components/Navbar';
+import { useApp } from '@/components/AppProviders';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextUrl = searchParams.get('next') || '/profile';
+  const { lang } = useApp();
+  const copy = lang === 'en'
+    ? { account: 'SoccerFinder account', welcome: 'Welcome back.', intro: 'Sign in to create matches, join games, and book pitches.', email: 'Email', password: 'Password', forgot: 'Forgot password?', submit: 'Sign in', loading: 'Signing in…', or: 'or', google: 'Continue with Google', noAccount: 'New to SoccerFinder?', register: 'Create an account', callback: 'Google sign-in could not be completed. Check the Supabase Google provider and callback URL settings, then try again.' }
+    : lang === 'ru'
+      ? { account: 'Аккаунт SoccerFinder', welcome: 'С возвращением.', intro: 'Войдите, чтобы создавать матчи, присоединяться к играм и бронировать поля.', email: 'Эл. почта', password: 'Пароль', forgot: 'Забыли пароль?', submit: 'Войти', loading: 'Входим…', or: 'или', google: 'Продолжить с Google', noAccount: 'Ещё нет аккаунта?', register: 'Зарегистрироваться', callback: 'Не удалось завершить вход через Google. Проверьте настройки провайдера Google и callback URL в Supabase.' }
+      : { account: 'SoccerFinder Hesab', welcome: 'Xoş gəlmisiniz.', intro: 'Oyun yaratmaq, qoşulmaq və meydança rezerv etmək üçün daxil olun.', email: 'Email', password: 'Parol', forgot: 'Parolu unutdum?', submit: 'Daxil ol', loading: 'Daxil olunur…', or: 'və ya', google: 'Google ilə daxil ol', noAccount: 'Hesabınız yoxdur?', register: 'Qeydiyyatdan keç', callback: 'Google girişi tamamlanmadı. Supabase-də Google provider və callback URL parametrlərini yoxlayıb yenidən cəhd edin.' };
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const configured = isSupabaseConfigured();
+
+  useEffect(() => {
+    const providerError = searchParams.get('error');
+    if (providerError) setError(copy.callback);
+  }, [searchParams, copy.callback]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,20 +64,27 @@ function LoginForm() {
       provider: 'google',
       options: { redirectTo },
     });
-    if (oauthErr) setError(oauthErr.message);
+    if (oauthErr) {
+      const message = oauthErr.message.toLowerCase();
+      setError(
+        message.includes('provider') && (message.includes('not enabled') || message.includes('unsupported'))
+          ? 'Google girişi Supabase-də aktiv deyil. Authentication → Providers → Google bölməsində provider-i aktiv edin, Google Client ID və Client Secret-i yazıb Save edin.'
+          : `Google ilə giriş alınmadı: ${oauthErr.message}`
+      );
+    }
   };
 
   return (
     <main className="hero-atmosphere flex min-h-[calc(100vh-65px)] items-center justify-center px-4 py-14">
       <div className="surface-card w-full max-w-md rounded-3xl p-7 sm:p-8">
         <span className="inline-flex rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-500">
-          SoccerFinder Hesab
+          {copy.account}
         </span>
         <h1 className="t-ink mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
-          Xoş <span className="editorial-serif t-emerald text-[1.12em]">gəlmisiniz.</span>
+          {copy.welcome}
         </h1>
         <p className="t-muted mt-1.5 text-sm">
-          Oyun yaratmaq, qoşulmaq və meydança rezerv etmək üçün daxil olun.
+          {copy.intro}
         </p>
 
         {!configured && (
@@ -78,7 +97,7 @@ function LoginForm() {
         <form onSubmit={handleLogin} className="mt-6 space-y-4">
           <div>
             <label htmlFor="loginEmail" className="t-muted block text-xs font-semibold uppercase tracking-wider">
-              Email
+              {copy.email}
             </label>
             <input
               id="loginEmail"
@@ -94,10 +113,10 @@ function LoginForm() {
           <div>
             <div className="flex items-center justify-between">
               <label htmlFor="loginPassword" className="t-muted block text-xs font-semibold uppercase tracking-wider">
-                Parol
+                {copy.password}
               </label>
               <Link href="/forgot-password" className="text-xs font-semibold text-emerald-500 hover:underline">
-                Parolu unutdum?
+                {copy.forgot}
               </Link>
             </div>
             <input
@@ -122,13 +141,13 @@ function LoginForm() {
             disabled={loading}
             className="btn-fill btn-fill-emerald flex w-full items-center justify-center rounded-full py-3 text-sm font-semibold"
           >
-            {loading ? 'Daxil olunur...' : 'Daxil ol'}
+            {loading ? copy.loading : copy.submit}
           </button>
         </form>
 
         <div className="my-5 flex items-center gap-3">
           <div className="t-border h-px flex-1 border-t" />
-          <span className="t-muted text-xs font-medium">və ya</span>
+          <span className="t-muted text-xs font-medium">{copy.or}</span>
           <div className="t-border h-px flex-1 border-t" />
         </div>
 
@@ -143,13 +162,13 @@ function LoginForm() {
             <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z" />
             <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z" />
           </svg>
-          <span>Google ilə daxil ol</span>
+          <span>{copy.google}</span>
         </button>
 
         <p className="t-muted mt-6 text-center text-xs">
-          Hesabınız yoxdur?{' '}
+          {copy.noAccount}{' '}
           <Link href="/register" className="font-bold text-emerald-500 hover:underline">
-            Qeydiyyatdan keç
+            {copy.register}
           </Link>
         </p>
       </div>

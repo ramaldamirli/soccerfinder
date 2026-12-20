@@ -274,6 +274,14 @@ html, body {
   border: 1px solid var(--border-crisp);
 }
 
+.spring-pill-group[data-control="language"] > button {
+  width: 38px;
+  min-width: 38px;
+  padding-left: 0;
+  padding-right: 0;
+  text-align: center;
+}
+
 .spring-pill-thumb {
   position: absolute;
   top: 3px;
